@@ -10,11 +10,41 @@ app.use(cors())
 app.use(express.json());
 
 // MongoDB Connection
-mongoose.connect(process.env.MONGO_URI).then(()=>{
-  console.log("Connection Successfull")
-}).catch((err) => {
-  console.log(err)
-})
+// MongoDB Connection
+let connectionPromise;
+
+async function connectDB() {
+    if (mongoose.connection.readyState === 1) {
+        return;
+    }
+
+    if (!connectionPromise) {
+        connectionPromise = mongoose.connect(process.env.MONGO_URI)
+            .then(() => {
+                console.log("MongoDB Connected Successfully");
+            })
+            .catch((err) => {
+                connectionPromise = null;
+                throw err;
+            });
+    }
+
+    await connectionPromise;
+}
+
+// Ensure MongoDB connects before API requests
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (err) {
+        console.log("Database Connection Error:", err.message);
+
+        res.status(503).json({
+            message: "Database connection failed"
+        });
+    }
+});
 
 
 // Define Schema
@@ -77,4 +107,6 @@ app.post('/api/blogs', async (req, res) => {
 });
 
 // Start server
-app.listen(5000, () => console.log('Server running on port 5000'));
+// app.listen(5000, () => console.log('Server running on port 5000'));
+
+module.exports = app;
