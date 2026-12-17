@@ -13,7 +13,7 @@ function Signup() {
     useEffect(() => {
         auth.onAuthStateChanged((user) => {
             if(user){
-                navigate("/home")
+                navigate("/")
             }
         })
     },[])

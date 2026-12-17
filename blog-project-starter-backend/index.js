@@ -10,7 +10,6 @@ app.use(cors())
 app.use(express.json());
 
 // MongoDB Connection
-// MongoDB Connection
 let connectionPromise;
 
 async function connectDB() {

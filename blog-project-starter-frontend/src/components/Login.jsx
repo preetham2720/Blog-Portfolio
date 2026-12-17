@@ -13,7 +13,7 @@ function Login() {
         window.scrollTo(0, 0);
         auth.onAuthStateChanged((user) => {
             if(user){
-               navigate("/home")
+               navigate("/")
             }
         })
     }, []);
@@ -24,7 +24,7 @@ function Login() {
         console.log('User logged in:', { email, password });
 
         signInWithEmailAndPassword(auth, email, password).then((data) => {
-            navigate('/home');
+            navigate('/');
         }).catch((error) => {
             setError(error.message.replace("Firebase:",""))
         })
